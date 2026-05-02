@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { ensureProfileForUser } from "@/lib/supabase/ensure-profile";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 import type { Database } from "@/types/database";
 
@@ -11,10 +12,11 @@ export async function updateSession(request: NextRequest) {
       headers: request.headers,
     },
   });
+  const { supabaseUrl, supabasePublishableKey } = getSupabasePublicEnv();
 
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabasePublishableKey,
     {
       cookies: {
         getAll() {

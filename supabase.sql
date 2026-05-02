@@ -1,4 +1,4 @@
--- Phan Van Tien ProMax Blog schema + security bootstrap
+-- Do Quoc Vuong Blog schema + security bootstrap
 -- Run this in Supabase SQL Editor on a fresh project.
 
 create extension if not exists pgcrypto;

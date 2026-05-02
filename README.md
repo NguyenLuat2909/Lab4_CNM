@@ -1,4 +1,4 @@
-# Phan Văn Tiến ProMax Blog (Next.js 16 + Supabase)
+# Đỗ Quốc Vương Blog (MSSV: 2212496, Next.js 16 + Supabase)
 
 Production-oriented publishing platform with secure auth, RLS, Markdown rendering, image uploads, moderation, and SEO metadata.
 
@@ -7,7 +7,8 @@ Production-oriented publishing platform with secure auth, RLS, Markdown renderin
 1. Create a project in Supabase Dashboard.
 2. In **Project Settings → API**, copy:
    - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon public key` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `publishable key` → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - or legacy `anon public key` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 ## 2. Configure environment
 
@@ -15,7 +16,7 @@ Create `.env.local`:
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=your-project-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_ALLOWED_DEV_ORIGINS=http://192.168.2.35:3000
 ```
@@ -79,7 +80,7 @@ npm install
 ```bash
 git init
 git add .
-git commit -m "feat: phan-van-tien promax platform"
+git commit -m "feat: do-quoc-vuong 2212496 platform"
 git branch -M main
 git remote add origin <your-repo-url>
 git push -u origin main

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 import { ensureProfileForUser } from "@/lib/supabase/ensure-profile";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 import type { Database } from "@/types/database";
 
@@ -25,9 +26,11 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const cookieStore = await cookies();
+    const { supabaseUrl, supabasePublishableKey } = getSupabasePublicEnv();
+
     const supabase = createServerClient<Database>(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      supabaseUrl,
+      supabasePublishableKey,
       {
         cookies: {
           getAll() {

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -145,7 +146,14 @@ export default function PostForm({ initialValues }: PostFormProps) {
         </label>
         {coverImageUrl ? (
           <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-sm">
-            <img src={coverImageUrl} alt="Ảnh bìa xem trước" className="h-52 w-full object-cover" />
+            <Image
+              src={coverImageUrl}
+              alt="Ảnh bìa xem trước"
+              width={1200}
+              height={416}
+              className="h-52 w-full object-cover"
+              unoptimized
+            />
           </div>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">

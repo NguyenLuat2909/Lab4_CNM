@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { SITE_NAME } from "@/lib/site";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { toSupabaseUserMessage } from "@/lib/supabase/messages";
 
 function parseRegisterError(rawMessage: string) {
   const message = rawMessage.toLowerCase();
@@ -76,34 +77,34 @@ export default function RegisterForm() {
     setLoading(true);
 
     try {
-      const { error: registerError } = await supabase.rpc("register_email_user", {
-        p_display_name: trimmedName,
-        p_email: normalizedEmail,
-        p_password: password,
+      const { data, error: registerError } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            display_name: trimmedName,
+          },
+          emailRedirectTo: `${window.location.origin}/login?message=confirmed`,
+        },
       });
 
       if (registerError) {
-        throw new Error(parseRegisterError(registerError.message));
+        throw new Error(toSupabaseUserMessage(parseRegisterError(registerError.message)));
       }
 
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
-        password,
-      });
-
-      if (signInError) {
-        throw new Error(
-          "Tài khoản đã được tạo nhưng đăng nhập tự động thất bại. Vui lòng thử đăng nhập thủ công.",
-        );
+      if (data.session) {
+        success("Đăng ký thành công! Đang đưa bạn vào bảng điều khiển.");
+        router.refresh();
+        router.push("/dashboard");
+        return;
       }
 
-      success("Đăng ký thành công! Đang đưa bạn vào bảng điều khiển.");
-      router.refresh();
-      router.push("/dashboard");
+      success("Tài khoản đã được tạo. Hãy kiểm tra email để xác nhận rồi đăng nhập.");
+      router.push(`/login?message=check-email&email=${encodeURIComponent(normalizedEmail)}`);
     } catch (caught) {
       const message =
         caught instanceof Error
-          ? parseRegisterError(caught.message)
+          ? toSupabaseUserMessage(parseRegisterError(caught.message))
           : "Không thể tạo tài khoản lúc này.";
       setInlineError(message);
       toastError("Đăng ký thất bại!");
@@ -126,7 +127,7 @@ export default function RegisterForm() {
       });
 
       if (oauthError) {
-        throw new Error(oauthError.message);
+        throw new Error(toSupabaseUserMessage(oauthError.message));
       }
 
       if (!data.url) {
@@ -137,7 +138,7 @@ export default function RegisterForm() {
     } catch (caught) {
       const message =
         caught instanceof Error
-          ? parseRegisterError(caught.message)
+          ? toSupabaseUserMessage(parseRegisterError(caught.message))
           : "Không thể kết nối GitHub lúc này.";
       setInlineError(message);
       toastError("Đăng ký với GitHub thất bại!");
@@ -160,7 +161,7 @@ export default function RegisterForm() {
       </div>
 
       <div className="mb-5 rounded-2xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-sm text-blue-800">
-        ✅ Đăng ký bằng email trên phiên bản này không cần chờ email xác nhận.
+        ✅ Đăng ký bằng email sẽ tuân theo cấu hình xác nhận email hiện tại của project Supabase.
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>

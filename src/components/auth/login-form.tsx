@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { SITE_NAME } from "@/lib/site";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { toSupabaseUserMessage } from "@/lib/supabase/messages";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function LoginForm() {
   const supabase = createSupabaseBrowserClient();
   const { success, error: toastError } = useToast();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => searchParams.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -22,6 +23,7 @@ export default function LoginForm() {
   const [resendLoading, setResendLoading] = useState(false);
 
   const callbackError = searchParams.get("error");
+  const messageParam = searchParams.get("message");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -70,8 +72,12 @@ export default function LoginForm() {
       }
 
       window.location.assign(data.url);
-    } catch {
-      setInlineError("Không thể kết nối với GitHub. Vui lòng thử lại.");
+    } catch (caught) {
+      const message =
+        caught instanceof Error
+          ? toSupabaseUserMessage(caught.message)
+          : "Không thể kết nối với GitHub. Vui lòng thử lại.";
+      setInlineError(message);
       toastError("Đăng nhập GitHub thất bại!");
       setOauthLoading(false);
     }
@@ -96,6 +102,12 @@ export default function LoginForm() {
 
   const visibleError =
     inlineError ?? (callbackError ? decodeURIComponent(callbackError) : null);
+  const visibleMessage =
+    messageParam === "check-email"
+      ? "Tài khoản đã được tạo. Hãy kiểm tra email để xác nhận, sau đó đăng nhập bằng mật khẩu vừa tạo."
+      : messageParam === "confirmed"
+        ? "Email đã được xác nhận. Bạn có thể đăng nhập ngay bây giờ."
+        : null;
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/80 p-8 shadow-2xl backdrop-blur-xl">
@@ -111,6 +123,12 @@ export default function LoginForm() {
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
+        {visibleMessage ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            {visibleMessage}
+          </div>
+        ) : null}
+
         <div className="space-y-1.5">
           <label className="text-sm font-semibold text-zinc-700" htmlFor="email">
             Địa chỉ email

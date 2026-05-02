@@ -1,4 +1,4 @@
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_OWNER_NAME, SITE_STUDENT_ID } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -8,7 +8,7 @@ export default function SiteFooter() {
           {SITE_NAME} &middot; Được xây dựng với Next.js & Supabase
         </span>
         <span>
-          &copy; {new Date().getFullYear()} {SITE_NAME}. Bảo lưu mọi quyền.
+          &copy; {new Date().getFullYear()} {SITE_OWNER_NAME} · MSSV {SITE_STUDENT_ID}
         </span>
       </div>
     </footer>

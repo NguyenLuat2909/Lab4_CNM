@@ -1,13 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { SITE_NAME } from "@/lib/site";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_OWNER_NAME,
+  SITE_STUDENT_ID,
+} from "@/lib/site";
+import { toSupabaseUserMessage } from "@/lib/supabase/messages";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PostListItem } from "@/types/database";
 
 export const metadata = {
-  title: "Trang chủ – Khám phá bài viết mới nhất",
-  description: "Đọc những bài viết chất lượng từ cộng đồng tác giả trên nền tảng blog hàng đầu.",
+  title: "Trang chủ",
+  description: SITE_DESCRIPTION,
 };
 
 const PAGE_SIZE = 6;
@@ -42,7 +48,7 @@ export default async function Home({ searchParams }: HomePageProps) {
   if (queryValue) {
     countQuery = countQuery.or(`title.ilike.%${queryValue}%,excerpt.ilike.%${queryValue}%`);
   }
-  const { count } = await countQuery;
+  const { count, error: countError } = await countQuery;
 
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -56,7 +62,10 @@ export default async function Home({ searchParams }: HomePageProps) {
   if (queryValue) {
     dataQuery = dataQuery.or(`title.ilike.%${queryValue}%,excerpt.ilike.%${queryValue}%`);
   }
-  const { data } = await dataQuery.order("published_at", { ascending: false }).range(from, to);
+  const { data, error: dataError } = await dataQuery
+    .order("published_at", { ascending: false })
+    .range(from, to);
+  const pageError = countError ?? dataError;
   const posts = (data ?? []) as PostListItem[];
 
   const baseParams = new URLSearchParams();
@@ -79,11 +88,15 @@ export default async function Home({ searchParams }: HomePageProps) {
             <span className="inline-block rounded-full bg-gradient-to-r from-blue-100 to-violet-100 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-violet-700">
               {SITE_NAME}
             </span>
+            <p className="text-sm font-semibold tracking-wide text-zinc-500">
+              {SITE_OWNER_NAME} · MSSV {SITE_STUDENT_ID}
+            </p>
             <h1 className="bg-gradient-to-r from-blue-600 via-violet-600 to-purple-600 bg-clip-text text-4xl font-extrabold leading-tight text-transparent md:text-5xl">
-              Khám phá những câu chuyện truyền cảm hứng
+              Góc viết và ghi chú cá nhân của {SITE_OWNER_NAME}
             </h1>
             <p className="text-base leading-relaxed text-zinc-600">
-              Đọc, viết và chia sẻ những bài viết chất lượng từ cộng đồng tác giả đam mê ngôn từ.
+              Nơi lưu trữ bài viết, dự án và những ghi chú học tập của sinh viên {SITE_STUDENT_ID},
+              được xây dựng bằng Next.js 16 và Supabase.
             </p>
           </div>
           <Link
@@ -97,6 +110,15 @@ export default async function Home({ searchParams }: HomePageProps) {
 
       {/* Posts section */}
       <section className="flex flex-col gap-6">
+        {pageError ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 shadow-sm">
+            <p className="font-semibold">Supabase mới chưa sẵn sàng để hiển thị dữ liệu</p>
+            <p className="mt-1 leading-relaxed">
+              {toSupabaseUserMessage(pageError.message)}
+            </p>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-xl font-bold text-zinc-900">Bài viết mới nhất</h2>

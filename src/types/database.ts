@@ -127,14 +127,6 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      register_email_user: {
-        Args: {
-          p_display_name: string;
-          p_email: string;
-          p_password: string;
-        };
-        Returns: string;
-      };
       show_limit: { Args: never; Returns: number };
       show_trgm: { Args: { "": string }; Returns: string[] };
     };
