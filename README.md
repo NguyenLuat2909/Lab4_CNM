@@ -1,4 +1,4 @@
-# Đỗ Quốc Vương Blog (MSSV: 2212496, Next.js 16 + Supabase)
+# Nguyễn Thị Luật Blog (MSSV: 2212412, Next.js 16 + Supabase)
 
 Production-oriented publishing platform with secure auth, RLS, Markdown rendering, image uploads, moderation, and SEO metadata.
 
@@ -15,11 +15,13 @@ Production-oriented publishing platform with secure auth, RLS, Markdown renderin
 Create `.env.local`:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_URL=https://ckvjfrvlvxlgtejexusv.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_ALLOWED_DEV_ORIGINS=http://192.168.2.35:3000
 ```
+
+Ghi chú: Link REST API của Supabase thường có dạng `https://<project-ref>.supabase.co/rest/v1/`. Với `NEXT_PUBLIC_SUPABASE_URL` bạn chỉ dùng phần base URL: `https://<project-ref>.supabase.co`.
 
 ## 3. Bootstrap database (schema + RLS + storage)
 
@@ -80,7 +82,7 @@ npm install
 ```bash
 git init
 git add .
-git commit -m "feat: do-quoc-vuong 2212496 platform"
+git commit -m "feat: nguyen-thi-luat 2212412 platform"
 git branch -M main
 git remote add origin <your-repo-url>
 git push -u origin main
